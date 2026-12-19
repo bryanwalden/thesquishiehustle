@@ -125,7 +125,7 @@ export async function copyShowcase(state, score, rankTitle) {
 
   const stars = state.prestige > 0 ? ` ${'★'.repeat(Math.min(5, state.prestige))}` : '';
   const text = [
-    `🫧 Squishie Hunt & Trade Showcase${stars}`,
+    `🫧 The Squishie Hustle Showcase${stars}`,
     `Rank: ${rankTitle} · Score: ${score.toLocaleString()} · Trip #${state.tripCount}`,
     `Codex: ${Object.keys(state.gallery || {}).length} found · Badges: ${Object.keys(state.badges || {}).length}/18`,
     `Cash: $${state.cash} · Squishes: ${state.stats?.totalSquishes || 0}`,

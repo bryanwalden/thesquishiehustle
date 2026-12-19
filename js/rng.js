@@ -1,5 +1,5 @@
 /**
- * Deterministic PRNG and seeding helpers for Squishie Hunt & Trade.
+ * Deterministic PRNG and seeding helpers for The Squishie Hustle.
  */
 
 export function hashString(str) {

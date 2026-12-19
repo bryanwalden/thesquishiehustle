@@ -1,5 +1,5 @@
 /**
- * Procedural multi-layered SVG renderer for Squishie Hunt & Trade.
+ * Procedural multi-layered SVG renderer for The Squishie Hustle.
  * Renders 16 shapes x 8 materials x 12 palettes x 10 faces x 8 accessories
  * plus Shiny golden halo, Serial Edition corner foil tag, Mint twinkle,
  * LRU template caching, and expressive SVG NPC Trader portraits.
