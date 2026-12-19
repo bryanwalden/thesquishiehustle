@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cream">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF8F2" />
+  <title>Squishie Hunt &amp; Trade</title>
+  <meta name="description" content="Hunt procedural kawaii squishies, pop mystery blind bags, trade with tactile fidget buttons, earn chore allowance, and play on the sensory Squish Pad!" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='18' fill='%23FFB8D2'/><circle cx='32' cy='34' r='20' fill='%23FFF0F6' stroke='%233A2636' stroke-width='4'/><circle cx='25' cy='32' r='3' fill='%233A2636'/><circle cx='39' cy='32' r='3' fill='%233A2636'/><path d='M26 39 Q32 45 38 39' fill='none' stroke='%233A2636' stroke-width='3' stroke-linecap='round'/></svg>" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#view-root">Skip to game</a>
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+  <div id="float-layer" class="float-layer" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Sticky Top HUD -->
+    <header class="hud" role="banner">
+      <div class="hud__brand">
+        <span class="hud__logo" aria-hidden="true">🫧</span>
+        <div class="hud__titles">
+          <h1 class="hud__title">Squishie Hunt &amp; Trade</h1>
+          <span class="hud__rank" id="hud-rank">Lv.1 Window Shopper</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs nav-tabs--desktop" aria-label="Main navigation">
+        <button type="button" class="nav-tab is-active" data-tab="hunt">🛍️ Hunt</button>
+        <button type="button" class="nav-tab" data-tab="trade">🤝 Trade</button>
+        <button type="button" class="nav-tab" data-tab="squish">🫧 Squish</button>
+        <button type="button" class="nav-tab" data-tab="chores">🧽 Chores</button>
+        <button type="button" class="nav-tab" data-tab="collection">📚 Shelf<span class="nav-dot" id="nav-dot-desk" hidden></span></button>
+      </nav>
+
+      <div class="hud__stats">
+        <div class="hud-pill hud-pill--cash" aria-label="Wallet cash">
+          <span aria-hidden="true">💵</span>
+          <strong id="hud-cash">$25</strong>
+        </div>
+        <div class="hud-pill hud-pill--trip" aria-label="Current store trip">
+          <span aria-hidden="true">🚗</span>
+          <strong id="hud-trip">Trip 1</strong>
+        </div>
+        <button type="button" class="icon-btn" id="btn-mute" aria-label="Toggle sound" aria-pressed="false" title="Toggle sound (M)">
+          <span id="mute-icon" aria-hidden="true">🔊</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-settings" aria-label="Settings and game guide" title="Settings &amp; Guide (?)">
+          <span aria-hidden="true">⚙️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View -->
+    <main class="main-content" id="view-root" tabindex="-1"></main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="nav-tabs nav-tabs--mobile" aria-label="Mobile navigation">
+      <button type="button" class="nav-tab is-active" data-tab="hunt">
+        <span class="nav-ico" aria-hidden="true">🛍️</span>
+        <span>Hunt</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="trade">
+        <span class="nav-ico" aria-hidden="true">🤝</span>
+        <span>Trade</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="squish">
+        <span class="nav-ico" aria-hidden="true">🫧</span>
+        <span>Squish</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="chores">
+        <span class="nav-ico" aria-hidden="true">🧽</span>
+        <span>Chores</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="collection">
+        <span class="nav-ico" aria-hidden="true">📚</span>
+        <span>Shelf<span class="nav-dot" id="nav-dot-mob" hidden></span></span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast Notification Region -->
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Native Modal: Blind Bag Reveal -->
+  <dialog id="dialog-blindbag" class="modal modal--bag" closedby="any" aria-labelledby="bag-modal-title">
+    <div class="modal__body" id="bag-modal-content">
+      <h1 id="bag-modal-title" class="modal__title">Mystery Blind Bag!</h1>
+      <div class="reveal-stage" id="reveal-stage"></div>
+      <div class="modal__actions" id="bag-modal-actions"></div>
+    </div>
+  </dialog>
+
+  <!-- Native Modal: Squishie Inspector Hang-Tag -->
+  <dialog id="dialog-inspector" class="modal" closedby="any" aria-labelledby="inspector-title">
+    <div class="modal__body">
+      <div class="modal__head">
+        <h1 id="inspector-title" class="modal__title">Squishie Details</h1>
+        <form method="dialog">
+          <button type="submit" class="icon-btn" aria-label="Close inspector">✕</button>
+        </form>
+      </div>
+      <div id="inspector-content"></div>
+    </div>
+  </dialog>
+
+  <!-- Native Modal: Settings, Theme, Audio & Saves -->
+  <dialog id="dialog-settings" class="modal" closedby="any" aria-labelledby="settings-title">
+    <div class="modal__body">
+      <div class="modal__head">
+        <h1 id="settings-title" class="modal__title">Settings &amp; Guide</h1>
+        <form method="dialog">
+          <button type="submit" class="icon-btn" aria-label="Close settings">✕</button>
+        </form>
+      </div>
+
+      <div class="settings-section">
+        <h2 class="settings-h2">Theme &amp; Accessibility</h2>
+        <div class="theme-picker" role="group" aria-label="Color theme">
+          <button type="button" class="pill-toggle" data-theme-pick="cream">Cream</button>
+          <button type="button" class="pill-toggle" data-theme-pick="strawberry">Strawberry</button>
+          <button type="button" class="pill-toggle" data-theme-pick="matcha">Matcha</button>
+          <button type="button" class="pill-toggle" data-theme-pick="midnight">Midnight</button>
+        </div>
+        <div class="settings-toggles">
+          <label class="toggle-line"><input type="checkbox" id="opt-music" /> Lo-Fi Music Box</label>
+          <label class="toggle-line"><input type="checkbox" id="opt-haptics" /> Haptic Vibrations</label>
+          <label class="toggle-line"><input type="checkbox" id="opt-contrast" /> High Contrast Mode</label>
+          <label class="toggle-line"><input type="checkbox" id="opt-motion" /> Reduce Motion</label>
+        </div>
+        <label class="volume-line">
+          <span>SFX Volume</span>
+          <input type="range" id="opt-volume" min="0" max="1" step="0.05" value="0.85" />
+        </label>
+      </div>
+
+      <div class="guide-box">
+        <h2>Shortcuts &amp; Tips</h2>
+        <ul>
+          <li><strong>Keys:</strong> <code>1–5</code> switch tabs, <code>M</code> mute, <code>?</code> settings. Trade: <code>X</code> decline, <code>+</code> add more, <code>Enter</code> accept.</li>
+          <li><strong>Display Case:</strong> Put prized finds inside for 0% trip depreciation!</li>
+          <li><strong>Squeeze Test:</strong> Use free tests in shops to spot squeaky bootleg fakes before buying.</li>
+          <li><strong>Night Market:</strong> Unlocks at Trip #3 or Collector Lv.3 for Rare/Shiny drops.</li>
+        </ul>
+        <p class="guide-combos">16 shapes × 8 materials × 12 palettes × 10 faces × 8 accessories = <strong>122,880+</strong> combos + Shiny &amp; Serial Editions!</p>
+      </div>
+
+      <div class="settings-row">
+        <button type="button" class="btn btn-soft btn-sm btn-chunky" id="btn-export-save">Export Save</button>
+        <button type="button" class="btn btn-soft btn-sm btn-chunky" id="btn-import-save">Import Save</button>
+        <input type="file" id="input-import-file" accept=".json,application/json" hidden />
+        <button type="button" class="btn btn-danger-outline btn-sm btn-chunky" id="btn-open-reset">Reset Save</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Modal: Reset Save Confirmation -->
+  <dialog id="dialog-reset-confirm" class="modal modal--sm" closedby="closerequest" aria-labelledby="reset-title">
+    <div class="modal__body">
+      <h1 id="reset-title" class="modal__title">Reset your save?</h1>
+      <p class="modal__copy">This clears your cash, shelf inventory, discovered gallery, badges, and stats from this browser. This cannot be undone.</p>
+      <form method="dialog" class="modal__actions">
+        <button value="cancel" class="btn btn-soft btn-chunky" autofocus>Keep Save</button>
+        <button value="confirm" class="btn btn-danger btn-chunky">Yes, Reset</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
